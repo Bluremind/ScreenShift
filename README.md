@@ -1,10 +1,10 @@
 <div align="center">
 
-# ScreenShift
+# ScreenShift: use a laptop with a half-black or broken screen
 
-**Your laptop screen is partly dead? Put the whole Windows desktop back on the part that still works.**
+**Laptop screen half black, cracked, or showing a dead strip? Keep using the part that still works.**
 
-A tiny tool, free for personal use, that moves and fits the *entire* desktop (wallpaper, icons, Start button, taskbar) into the working area of a damaged panel. No drivers. No installer. One 24 KB file, in English and Russian.
+ScreenShift moves the *entire* Windows desktop (wallpaper, icons, Start button, taskbar) onto the working part of a damaged laptop screen, so nothing hides under the dead area anymore. Free for personal use. No drivers, no installer: one 24 KB file, in English and Russian.
 
 [![Release](https://img.shields.io/github/v/release/Bluremind/ScreenShift?style=flat-square&color=2ea043)](https://github.com/Bluremind/ScreenShift/releases/latest)
 [![License: free for personal use](https://img.shields.io/badge/license-free%20for%20personal%20use-orange?style=flat-square)](LICENSE)
@@ -15,7 +15,7 @@ A tiny tool, free for personal use, that moves and fits the *entire* desktop (wa
 
 [**Download**](https://github.com/Bluremind/ScreenShift/releases/latest) · [Русский](README.ru.md) · [How it works](#how-it-works) · [FAQ](#faq)
 
-<img src="assets/hero.svg" alt="Before: part of the desktop is lost in a dead strip. After: the whole desktop fits the working area." width="860">
+<img src="assets/hero.svg" alt="Laptop screen half black: before, part of the desktop is lost in the dead strip. After ScreenShift, the whole desktop fits the working area." width="860">
 
 </div>
 
@@ -23,7 +23,7 @@ A tiny tool, free for personal use, that moves and fits the *entire* desktop (wa
 
 ## The problem
 
-A cracked corner, a failing display cable, a MacBook with the infamous "flexgate" dead strip, a panel that went black on one side. The laptop still works, but the edge of the picture is gone, and with it the **Start button, the leftmost desktop icons and half of every maximized window**.
+A cracked corner, a failing display cable, a MacBook with the infamous "flexgate" dead strip, a laptop screen that went half black or black on one side. The laptop still works, but the edge of the picture is gone, and with it the **Start button, the leftmost desktop icons and half of every maximized window**.
 
 Windows has no setting for "this part of my screen is dead". Moving windows around doesn't help, because the taskbar and the desktop still sit under the dead strip.
 
