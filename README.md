@@ -1,14 +1,151 @@
-﻿# ScreenShift v1.3 — 屏幕裁切与兼容分辨率 / Screen cropping and compatible resolutions
+<div align="center">
 
-将完整 Windows 桌面放进损坏屏幕仍可用的矩形区域。基于 [Bluremind/ScreenShift](https://github.com/Bluremind/ScreenShift)，原作者 Bluremind。需要 Windows 10+、一个活动显示器及兼容显卡驱动。
+# ScreenShift: use a laptop with a half-black or broken screen
 
-Fit the entire Windows desktop into the usable rectangle of a damaged screen. Based on [Bluremind/ScreenShift](https://github.com/Bluremind/ScreenShift), originally by Bluremind. Requires Windows 10+, one active display and a compatible graphics driver.
+**Laptop screen half black, cracked, or showing a dead strip? Keep using the part that still works.**
 
-[中文](#中文) · [English](#english) · [Repository](https://github.com/wangcanhao-cmd/ScreenShift)
+ScreenShift moves the *entire* Windows desktop (wallpaper, icons, Start button, taskbar) onto the working part of a damaged laptop screen, so nothing hides under the dead area anymore. Free for personal use. No drivers, no installer: one 24 KB file, in English and Russian.
+
+[![Release](https://img.shields.io/github/v/release/Bluremind/ScreenShift?style=flat-square&color=2ea043)](https://github.com/Bluremind/ScreenShift/releases/latest)
+[![License: free for personal use](https://img.shields.io/badge/license-free%20for%20personal%20use-orange?style=flat-square)](LICENSE)
+[![Commercial license](https://img.shields.io/badge/all%20other%20use-paid%20license-blueviolet?style=flat-square)](COMMERCIAL.md)
+![Windows 10+](https://img.shields.io/badge/Windows-10%20%2B-0078d4?style=flat-square)
+![Size](https://img.shields.io/badge/size-24%20KB-8957e5?style=flat-square)
+![No telemetry](https://img.shields.io/badge/telemetry-none-lightgrey?style=flat-square)
+
+[**Download**](https://github.com/Bluremind/ScreenShift/releases/latest) · [Русский](README.ru.md) · [How it works](#how-it-works) · [FAQ](#faq)
+
+<img src="assets/hero.svg" alt="Laptop screen half black: before, part of the desktop is lost in the dead strip. After ScreenShift, the whole desktop fits the working area." width="860">
+
+</div>
+
+---
+
+**[v1.3 English guide](#english) · [v1.3 中文说明](#中文)**
+
+This [fork](https://github.com/wangcanhao-cmd/ScreenShift) adds compatible resolution selection, optional stretching, portrait support and five UI languages. Build v1.3 from source using the instructions below. The download and screenshots in the original guide refer to the upstream release.
+
+本分支的 v1.3 支持按选区选择兼容分辨率、可选拉伸、竖屏和五种界面语言。请按下方说明从源码编译。原项目指南中的下载链接和截图对应上游发行版。
+
+## The problem
+
+A cracked corner, a failing display cable, a MacBook with the infamous "flexgate" dead strip, a laptop screen that went half black or black on one side. The laptop still works, but the edge of the picture is gone, and with it the **Start button, the leftmost desktop icons and half of every maximized window**.
+
+Windows has no setting for "this part of my screen is dead". Moving windows around doesn't help, because the taskbar and the desktop still sit under the dead strip.
+
+## The fix
+
+ScreenShift asks Windows' display stack to draw the desktop inside a smaller rectangle of the panel. Everything is moved together, so nothing hides under the dead area. The dead strips simply stay black.
+
+- **Everything fits.** Taskbar, Start button, icons, maximized windows.
+- **Calibrate in 30 seconds.** Move four yellow lines with the arrow keys until they touch the dead strip.
+- **Safe by design.** After applying, you have 20 seconds to press **Keep**. Do nothing and the old picture comes back on its own.
+- **Remembers your setup.** Re-apply it any time with `ScreenShift.exe --apply`.
+- **Two quality modes.** *Crisp* shows the desktop 1:1 at the largest standard resolution that fits. *Fill* uses the whole good area and scales the picture slightly.
+- **English and Russian in the upstream release.** The interface follows your Windows language. Force one with `--lang=en` or `--lang=ru`.
+- **Tiny and private.** One small exe, no installer, no network access, no telemetry.
+
+## Original release guide / 原版使用指南
+
+## Quick start
+
+1. Download **`ScreenShift.exe`** from the [latest release](https://github.com/Bluremind/ScreenShift/releases/latest).
+2. Run it. A calibration screen opens.
+3. Use the arrow keys to move the **yellow lines** next to the dead strips. The arrows move the left and bottom lines, with **Ctrl** held they move the right and top ones. Hold **Shift** to move faster.
+4. Press **Tab** to choose *Crisp* or *Fill*, then **Enter** to apply.
+5. Press **Keep** within 20 seconds. Done.
+
+<div align="center">
+<img src="assets/calibration-en.png" alt="The calibration screen: yellow lines mark the new edges of the picture, red hatching marks what will turn black." width="720">
+<br>
+<sub>The calibration screen (rendered by the program itself, shown at half size). Yellow lines are the new edges of the picture.</sub>
+</div>
+
+> Windows may show a SmartScreen warning because the exe is not code-signed. See [Trust and verification](#trust-and-verification).
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `ScreenShift.exe` | Open calibration. Enter applies, R removes the shift, Esc exits. |
+| `ScreenShift.exe --apply` | Re-apply the saved shift without asking. Handy for startup. |
+| `ScreenShift.exe --reset` | Remove the shift and delete the saved settings. |
+| `--lang=en` or `--lang=ru` | Add to any command to choose the interface language. |
+
+Settings are stored in `%LOCALAPPDATA%\ScreenShift\settings.txt` as five values: pixels cut on the left, top, right and bottom, and the mode (`crisp` or `fill`). Settings saved by version 1.1 and older (left, bottom, mode) still work.
+
+### Re-apply after every boot
+
+Windows or the GPU driver can drop the shift after a restart, sleep or driver reset. To restore it automatically, put a shortcut to `ScreenShift.exe --apply` in your Startup folder (press `Win + R`, type `shell:startup`).
+
+## How it works
+
+ScreenShift uses the Windows display configuration API (`SetDisplayConfig`, virtual-mode aware). It keeps the physical panel mode and changes two things:
+
+1. the size of the **desktop** Windows renders, and
+2. the **rectangle on the panel** where that desktop is shown.
+
+The GPU then scales or places the desktop into that rectangle in hardware. Windows itself believes it has a normal screen, so apps and the taskbar behave as usual. Calibration happens on an overlay that uses real panel pixels, so the lines you see are exactly where the picture will start.
+
+## Compatibility
+
+| | |
+| --- | --- |
+| **OS** | Windows 10 (version 1607 or newer) |
+| **Runtime** | .NET Framework 4.x, which is already part of Windows 10 |
+| **Displays** | One active display. With an external monitor connected, ScreenShift stops with a message and changes nothing. |
+| **Tested on** | MacBook Pro (2016) running Windows 10 via Boot Camp, AMD Radeon Pro 460 |
+
+Support for the virtual display modes depends on the GPU driver. If Windows rejects the mode, ScreenShift tells you and leaves your display unchanged. Reports from other hardware are very welcome, please open an issue.
+
+## FAQ
+
+**Does this fix the broken screen?**
+No. It is a software workaround that makes a damaged screen usable. The dead strip stays dead. Replace the panel or cable when you can.
+
+**Is it safe? Can I get stuck on a black screen?**
+The change is applied as a trial. Without your confirmation it reverts after 20 seconds. If you ever need to undo it manually, run `ScreenShift.exe --reset`, or just reboot if you never pressed **Keep**.
+
+**Will text look blurry?**
+In *Crisp* mode the desktop is shown 1:1 at a standard resolution, so text stays sharp. *Fill* mode scales the picture by a few percent. Use Tab during calibration to compare.
+
+**Why not just lower the resolution?**
+A lower resolution is stretched across the whole panel, so the dead strip still eats part of the picture. ScreenShift decides *where* on the panel the picture goes.
+
+**Why not AMD or NVIDIA scaling options?**
+Those usually center the picture, which wastes good pixels on the opposite side, and are often missing for built-in laptop panels. ScreenShift lets you cut each side by exactly the amount you need.
+
+**Is it free?**
+Yes, for personal use: you, on your own computer, for your own private purposes. Everything else needs a paid commercial license: companies, freelancers, schools, charities and other organizations, work computers, and any service such as repairing other people's laptops. See [License](#license).
+
+**Which languages does it speak?**
+English and Russian. ScreenShift picks Russian when Windows is set to Russian and English otherwise. Use `--lang=en` or `--lang=ru` to override it. All texts live in one small `L.T("ru", "en")` table in the source, so adding another language is easy, see [Contributing](#contributing).
+
+## Trust and verification
+
+ScreenShift changes display settings, so you should be able to check what you run.
+
+- The whole program is one file: [`ScreenShift.cs`](ScreenShift.cs), about 550 lines. It makes no network calls and writes only `settings.txt`.
+- Build it yourself in seconds with the C# compiler that ships with Windows, no SDK needed:
+
+  ```powershell
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+  ```
+
+- The geometry and key checks run against the built exe and never touch your display settings:
+
+  ```powershell
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\four-edges.ps1
+  ```
+
+- The release page lists the **SHA-256** of the published exe.
+- The exe is not code-signed, so SmartScreen may warn on first run. Choose *More info*, then *Run anyway*, or build from source.
 
 <a id="中文"></a>
 
 ## v1.3 更新说明
+
+将完整 Windows 桌面放进损坏屏幕仍可用的矩形区域。需要 Windows 10+、一个活动显示器及兼容显卡驱动。
 
 上次四边裁切贡献 [PR #1](https://github.com/Bluremind/ScreenShift/pull/1) 已被原作者合并。本次将之后的开发与测试改动统一整理为 **v1.3**，以下描述当前实现。
 
@@ -16,7 +153,7 @@ Fit the entire Windows desktop into the usable rectangle of a damaged screen. Ba
 - **兼容分辨率：** 从 Windows 枚举当前显示设备的模式，逐一验证分辨率与选区的组合，再保留最接近选区比例的一组。同组不同尺寸全部保留，显示 `4:3`、`5:4`、`16:9`、`9:16` 等比例；近似比例使用 `≈`。
 - **避免不可用选项：** 不提供猜测的超宽预设。调整边界后重新验证，没有可用模式时显示提示。应用前再次验证，失败时显示错误码并保存诊断日志。
 - **五种语言：** Language 下拉框顺序为 English、简体中文、Русский、日本語、한국어，可即时切换并保存选择。
-- **竖屏适配：** 四种旋转方向均进行双向坐标转换；界面使用旋转后的尺寸，底层显示配置使用旋转前的尺寸与矩形，修复竖屏启动 1610 错误。
+- **竖屏适配：** 四种旋转方向均进行双向坐标转换；界面使用旋转后的尺寸，提交给 Windows 时按当前旋转方向换算尺寸和四边位置，修复竖屏启动 1610 错误。
 - **配置与构建：** 保存比例与分辨率选择，兼容旧配置；增加回归测试、可选代码签名和 SHA-256 校验。
 
 四边裁切、Crisp / Fill、默认 4 像素移动、Shift 20 像素、Alt 1 像素、应用后 20 秒确认及超时恢复均保留。校准区域至少为 640×360；某维度更小的屏幕保留该维度全长。
@@ -129,3 +266,28 @@ The identifier is `1.3.0-four-edge`. Normal builds are unsigned with a SHA-256 c
 原作者 Bluremind。Copyright (c) 2026 Bluremind。保留并遵循 [LICENSE](LICENSE) 与 [COMMERCIAL.md](COMMERCIAL.md)。本 fork 暂不发布修改版 EXE；修改版分发须取得许可要求的书面授权。原作者正式版本见 [上游 Releases](https://github.com/Bluremind/ScreenShift/releases)。上次 PR 已合并不代表后续版本获准分发。
 
 Original author: Bluremind. Copyright (c) 2026 Bluremind. Original [LICENSE](LICENSE) and [COMMERCIAL.md](COMMERCIAL.md) apply. This fork offers no modified executable release. Obtain required written permission before distribution. Official builds are available from [upstream Releases](https://github.com/Bluremind/ScreenShift/releases). The previous merged PR does not imply permission to distribute later modified executables.
+
+## Contributing
+
+Issues and pull requests are welcome. By submitting a contribution you agree that it is distributed under the project's [license](#license), including the commercial licenses offered by the author. Good first contributions:
+
+- More interface languages (English and Russian are built in)
+- Support for multiple displays
+- Reports of which GPUs and laptops work
+- An optional "start with Windows" switch
+
+## License
+
+| | |
+| --- | --- |
+| **Personal use** | **Free.** An individual, on their own computer, for their own private purposes, under the [ScreenShift Personal Use License](LICENSE). |
+| **Everything else** | **Paid license.** Companies, freelancers, schools, charities and other organizations, work computers, any service, redistribution. See [COMMERCIAL.md](COMMERCIAL.md). |
+
+The source code is public so you can read and verify it, but this is not an open-source license in the OSI sense.
+
+**Contact for a commercial license:** [bluremind@gmail.com](mailto:bluremind@gmail.com?subject=ScreenShift%20commercial%20license) · [GitHub issues](https://github.com/Bluremind/ScreenShift/issues) for questions and bug reports.
+<div align="center">
+
+If ScreenShift saved your laptop, a ⭐ helps other people find it.
+
+</div>
