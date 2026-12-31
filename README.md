@@ -42,7 +42,7 @@ ScreenShift asks Windows' display stack to draw the desktop inside a smaller rec
 ## Quick start
 
 1. Download **`ScreenShift.exe`** from the [latest release](https://github.com/Bluremind/ScreenShift/releases/latest).
-2. Run it. A calibration screen opens.
+2. Run it. A calibration screen opens on the display under your cursor. With multiple monitors connected, press **Space** (or **1–9**) to switch displays.
 3. Use the arrow keys to move the **yellow lines** next to the dead strips. The arrows move the left and bottom lines, with **Ctrl** held they move the right and top ones. Hold **Shift** to move faster.
 4. Press **Tab** to choose *Crisp* or *Fill*, then **Enter** to apply.
 5. Press **Keep** within 20 seconds. Done.
@@ -59,12 +59,13 @@ ScreenShift asks Windows' display stack to draw the desktop inside a smaller rec
 
 | Command | What it does |
 | --- | --- |
-| `ScreenShift.exe` | Open calibration. Enter applies, R removes the shift, Esc exits. |
-| `ScreenShift.exe --apply` | Re-apply the saved shift without asking. Handy for startup. |
-| `ScreenShift.exe --reset` | Remove the shift and delete the saved settings. |
+| `ScreenShift.exe` | Open calibration. Space or 1–9 switches displays, Enter applies, R removes the shift, Esc exits. |
+| `ScreenShift.exe --apply` | Re-apply saved shifts without asking (all connected displays, or one with `--display=`). Handy for startup. |
+| `ScreenShift.exe --reset` | Remove the shift and delete saved settings (all displays, or one with `--display=`). |
+| `--display=N` | Add to any command to target one display by 1-based number (`1`, `2`), device name (`DISPLAY2`), or monitor name substring. |
 | `--lang=en` or `--lang=ru` | Add to any command to choose the interface language. |
 
-Settings are stored in `%LOCALAPPDATA%\ScreenShift\settings.txt` as five values: pixels cut on the left, top, right and bottom, and the mode (`crisp` or `fill`). Settings saved by version 1.1 and older (left, bottom, mode) still work.
+Settings are stored in `%LOCALAPPDATA%\ScreenShift\settings.txt`, one line per display: the monitor device path followed by pixels cut on the left, top, right and bottom, and the mode (`crisp` or `fill`). Settings saved by version 1.2 and older still work and migrate automatically.
 
 ### Re-apply after every boot
 
@@ -85,7 +86,7 @@ The GPU then scales or places the desktop into that rectangle in hardware. Windo
 | --- | --- |
 | **OS** | Windows 10 (version 1607 or newer) |
 | **Runtime** | .NET Framework 4.x, which is already part of Windows 10 |
-| **Displays** | One active display. With an external monitor connected, ScreenShift stops with a message and changes nothing. |
+| **Displays** | Single and multi-monitor setups (extended and cloned). Each display is calibrated and saved independently by its hardware path. |
 | **Tested on** | MacBook Pro (2016) running Windows 10 via Boot Camp, AMD Radeon Pro 460 |
 
 Support for the virtual display modes depends on the GPU driver. If Windows rejects the mode, ScreenShift tells you and leaves your display unchanged. Reports from other hardware are very welcome, please open an issue.
@@ -117,17 +118,18 @@ English and Russian. ScreenShift picks Russian when Windows is set to Russian an
 
 ScreenShift changes display settings, so you should be able to check what you run.
 
-- The whole program is one file: [`ScreenShift.cs`](ScreenShift.cs), about 550 lines. It makes no network calls and writes only `settings.txt`.
+- The whole program is one file: [`ScreenShift.cs`](ScreenShift.cs). It makes no network calls and writes only `settings.txt`.
 - Build it yourself in seconds with the C# compiler that ships with Windows, no SDK needed:
 
   ```powershell
   powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
   ```
 
-- The geometry and key checks run against the built exe and never touch your display settings:
+- The geometry, multi-monitor, and key checks run against the built exe and never touch your display settings:
 
   ```powershell
   powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\four-edges.ps1
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\multi-monitor.ps1
   ```
 
 - The release page lists the **SHA-256** of the published exe.
@@ -138,7 +140,6 @@ ScreenShift changes display settings, so you should be able to check what you ru
 Issues and pull requests are welcome. By submitting a contribution you agree that it is distributed under the project's [license](#license), including the commercial licenses offered by the author. Good first contributions:
 
 - More interface languages (English and Russian are built in)
-- Support for multiple displays
 - Reports of which GPUs and laptops work
 - An optional "start with Windows" switch
 
